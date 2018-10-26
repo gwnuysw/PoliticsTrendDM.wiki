@@ -12,7 +12,7 @@ library(KoNLP)
 //install.packages('KoNLP') 설치가 필요한 경우만 실행
 //install.packages('tm')
 ```
-특히 KoNLP설치하는데 문제가 있다면 R을 관리자 권한(sudo)로 실행해서 설치해볼것!! 
+**특히 KoNLP설치하는데 문제가 있다면 R을 관리자 권한(sudo)로 실행해서 설치해볼것!!**
 
 # get.msg함수 수정 후 인기있는 문서 읽기
 

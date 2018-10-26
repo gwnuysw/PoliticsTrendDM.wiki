@@ -4,7 +4,7 @@
 ```
 pop.path<-"../Popular/"
 notPop.path<-"../Notpop"
-testPop.path<-"../testPop"
+testPop.path<-"../poptest"
 library(ggplot2)
 library(tm)
 library(KoNLP)
@@ -112,10 +112,10 @@ classify.email<-function(path, training.df, prior=0.5, c=1e-6){
 ```
 # 분류기 실행해보기
 ```
-testPop.docs<-dir(testPop.path)
-testPop.poptest<-sapply(testPop.docs, function(p) classify.email(paste(testPop.path,p,sep="/"),training.df=pop.df))  //문제발생 10/24
-realPop.poptest<-sapply(realPop.docs, function(p) classify.email(paste(realPop.path,p,sep="/"),training.df=notPop.df))
-realPop.res<-ifelse(realPop.poptest > realpop.notpoptest,TRUE,FALSE)
+realPop.docs<-dir(testPop.path)
+realPop.poptest<-sapply(testPop.docs, function(p) classify.email(paste(testPop.path,p,sep="/"),training.df=pop.df))  //문제발생 10/24
+realPop.notpoptest<-sapply(realPop.docs, function(p) classify.email(paste(realPop.path,p,sep="/"),training.df=notPop.df))
+Pop.res<-ifelse(realPop.poptest > realpop.notpoptest,TRUE,FALSE)
 summary(realPop.res)
 ```
 ![image](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/first_pop_matrix.png?raw=true)

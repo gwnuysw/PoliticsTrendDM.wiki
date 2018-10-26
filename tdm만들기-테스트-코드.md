@@ -44,3 +44,4 @@ test.tdm<-get.tdm(all.test)
 test.matrix <- as.matrix(test.tdm)
 print(test.matrix)
 ```
+![testResult](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/testPop.png?raw=true)

@@ -55,7 +55,7 @@ print(pop.matrix)
 ```
 디렉토리에 있는 모든 텍스프 파일에 getmsg함수를 이용하고 말뭉치를 만들어냅니다.
 
-![tdm]()
+![tdm](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/printPopMatrix.png?raw=true)
 
 # 인기있는 글 베이즈 분류 학습시키기
 ```
@@ -75,7 +75,7 @@ pop.df<-transform(pop.df, density=pop.density,occurrence=pop.occurrence)
 
 head(pop.df[with(pop.df, order(-occurrence)),])
 ```
-![densityOccurence]()
+![densityOccurence](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/PopdensityOccurence.png?raw=true)
 
 # 인기 없는 글 베이즈 분류 학습시키기
 ```

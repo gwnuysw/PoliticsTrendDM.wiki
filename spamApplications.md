@@ -34,7 +34,10 @@ get.msg<-function(path){
    close(con)
    return(paste(text,collapse="\n"))
 }
+```
+문서를 열어서 조사와 따옴표 쉽표 따위를 모두 제거해주는 함수 입니다.
 
+```
 pop.docs<-dir(pop.path)
 all.pop<-sapply(pop.docs, function(p) get.msg(paste(pop.path,p,sep="/")))
 
@@ -50,6 +53,9 @@ pop.tdm<-get.tdm(all.pop)
 pop.matrix <- as.matrix(pop.tdm)
 print(pop.matrix)
 ```
+디렉토리에 있는 모든 텍스프 파일에 getmsg함수를 이용하고 말뭉치를 만들어냅니다.
+
+![tdm]()
 
 # 인기있는 글 베이즈 분류 학습시키기
 ```
@@ -69,7 +75,8 @@ pop.df<-transform(pop.df, density=pop.density,occurrence=pop.occurrence)
 
 head(pop.df[with(pop.df, order(-occurrence)),])
 ```
-여기까지 확인함 10/24
+![densityOccurence]()
+
 # 인기 없는 글 베이즈 분류 학습시키기
 ```
 notpop.docs<-dir(notpop.path)

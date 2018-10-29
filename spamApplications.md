@@ -11,9 +11,10 @@ library(ggplot2)
 library(tm)
 library(KoNLP)
 
-//install.package('KoNLP')설치가 필요한 경우만 실행
-//install.package('tm')
+//install.packages('KoNLP') 설치가 필요한 경우만 실행
+//install.packages('tm')
 ```
+**특히 KoNLP설치하는데 문제가 있다면 R을 관리자 권한(sudo)로 실행해서 설치해볼것!!**
 
 # get.msg함수 수정 후 인기있는 문서 읽기
 
@@ -41,7 +42,10 @@ get.msg<-function(path){
    close(con)
    return(paste(text,collapse="\n"))
 }
+```
+문서를 열어서 조사와 따옴표 쉽표 따위를 모두 제거해주는 함수 입니다.
 
+```
 pop.docs<-dir(pop.path)
 all.pop<-sapply(pop.docs, function(p) get.msg(paste(pop.path,p,sep="/")))
 
@@ -57,6 +61,9 @@ pop.tdm<-get.tdm(all.pop)
 pop.matrix <- as.matrix(pop.tdm)
 print(pop.matrix)
 ```
+디렉토리에 있는 모든 텍스프 파일에 getmsg함수를 이용하고 말뭉치를 만들어냅니다.
+
+![tdm](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/printPopMatrix.png?raw=true)
 
 # 인기있는 글 베이즈 분류 학습시키기
 ```
@@ -76,12 +83,16 @@ pop.df<-transform(pop.df, density=pop.density,occurrence=pop.occurrence)
 pop.df <- subset(pop.df, nchar(term) >= 3)
 head(pop.df[with(pop.df, order(-occurrence)),], n = 50)
 ```
+<<<<<<< HEAD:spamApplications.markdown
 ## 한 글자는 제외한 경우
 ![poporderoccurrence, word>=2](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/poporderoccurrence.png?raw=true)
 
 ## 두 글자 까지 제외한 경우
 ![poporderoccurrence, word>=3](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/poporderoccurword3.png?raw=true)
 
+=======
+![densityOccurence](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/PopdensityOccurence.png?raw=true)
+>>>>>>> 1aaa0eaddf3c3ed59aa32bbdb8c526839fd4b145:spamApplications.md
 
 # 인기 없는 글 베이즈 분류 학습시키기
 ```
@@ -140,11 +151,19 @@ classify.email<-function(path, training.df, prior=0.5, c=1e-6){
 
 # 학습하지 않은 인기 없는글에 분류기 실행해보기
 ```
+<<<<<<< HEAD:spamApplications.markdown
 notpoptest.docs<-dir(notpoptest.path)
 notpoptest.poptest<-sapply(notpoptest.docs, function(p) classify.email(paste(notpoptest.path, p, sep="/"),training.df=pop.df))
 notpoptest.notpoptest<-sapply(notpoptest.docs, function(p) classify.email(paste(notpoptest.path,p,sep="/"),training.df=notpop.df))
 notpop.res<-ifelse(notpoptest.poptest > notpoptest.notpoptest,TRUE,FALSE)
 summary(notpop.res)
+=======
+realPop.docs<-dir(testPop.path)
+realPop.poptest<-sapply(testPop.docs, function(p) classify.email(paste(testPop.path,p,sep="/"),training.df=pop.df))  //문제발생 10/24
+realPop.notpoptest<-sapply(realPop.docs, function(p) classify.email(paste(realPop.path,p,sep="/"),training.df=notPop.df))
+Pop.res<-ifelse(realPop.poptest > realpop.notpoptest,TRUE,FALSE)
+summary(realPop.res)
+>>>>>>> 1aaa0eaddf3c3ed59aa32bbdb8c526839fd4b145:spamApplications.md
 ```
 ## 한 글자를 제외한 경우
 

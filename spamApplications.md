@@ -83,16 +83,11 @@ pop.df<-transform(pop.df, density=pop.density,occurrence=pop.occurrence)
 pop.df <- subset(pop.df, nchar(term) >= 3)
 head(pop.df[with(pop.df, order(-occurrence)),], n = 50)
 ```
-<<<<<<< HEAD:spamApplications.markdown
 ## 한 글자는 제외한 경우
 ![poporderoccurrence, word>=2](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/poporderoccurrence.png?raw=true)
 
 ## 두 글자 까지 제외한 경우
 ![poporderoccurrence, word>=3](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/poporderoccurword3.png?raw=true)
-
-=======
-![densityOccurence](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/PopdensityOccurence.png?raw=true)
->>>>>>> 1aaa0eaddf3c3ed59aa32bbdb8c526839fd4b145:spamApplications.md
 
 # 인기 없는 글 베이즈 분류 학습시키기
 ```

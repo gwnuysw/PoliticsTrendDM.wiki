@@ -146,19 +146,11 @@ classify.email<-function(path, training.df, prior=0.5, c=1e-6){
 
 # 학습하지 않은 인기 없는글에 분류기 실행해보기
 ```
-<<<<<<< HEAD:spamApplications.markdown
 notpoptest.docs<-dir(notpoptest.path)
 notpoptest.poptest<-sapply(notpoptest.docs, function(p) classify.email(paste(notpoptest.path, p, sep="/"),training.df=pop.df))
 notpoptest.notpoptest<-sapply(notpoptest.docs, function(p) classify.email(paste(notpoptest.path,p,sep="/"),training.df=notpop.df))
 notpop.res<-ifelse(notpoptest.poptest > notpoptest.notpoptest,TRUE,FALSE)
 summary(notpop.res)
-=======
-realPop.docs<-dir(testPop.path)
-realPop.poptest<-sapply(testPop.docs, function(p) classify.email(paste(testPop.path,p,sep="/"),training.df=pop.df))  //문제발생 10/24
-realPop.notpoptest<-sapply(realPop.docs, function(p) classify.email(paste(realPop.path,p,sep="/"),training.df=notPop.df))
-Pop.res<-ifelse(realPop.poptest > realpop.notpoptest,TRUE,FALSE)
-summary(realPop.res)
->>>>>>> 1aaa0eaddf3c3ed59aa32bbdb8c526839fd4b145:spamApplications.md
 ```
 ## 한 글자를 제외한 경우
 

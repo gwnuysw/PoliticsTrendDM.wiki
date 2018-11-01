@@ -92,7 +92,6 @@ head(pop.df[with(pop.df, order(-occurrence)),], n = 50)
 # 인기 없는 글 베이즈 분류 학습시키기
 ```
 notpop.docs<-dir(notpop.path)
-notpop.docs<-notpop.docs[which(notpop.docs!="cmds")]
 all.notpop<-sapply(notpop.docs, function(p) get.msg(paste(notpop.path,p,sep="/")))
 notpop.tdm<-get.tdm(all.notpop)
 notpop.matrix <- as.matrix(notpop.tdm)
@@ -120,7 +119,9 @@ head(notpop.df[with(notpop.df, order(-occurrence)),], n = 50)
 classify.email<-function(path, training.df, prior=0.5, c=1e-6){
    msg<-get.msg(path)
    msg.tdm<-get.tdm(msg)
-   msg.freq<-rowSums(as.matrix(msg.tdm))
+   msg.matrix<-as.matrix(msg.tdm)
+   head(msg.matrix, n = 100)
+   msg.freq<-rowSums(as.matrix(msg.matrix))
    msg.match<-intersect(names(msg.freq),training.df$term)
    if(length(msg.match)<1){
       return (prior*c^(length(msg.freq)))
@@ -131,7 +132,8 @@ classify.email<-function(path, training.df, prior=0.5, c=1e-6){
    }
 }
 ```
-# 학습하지 않은 인기글에 분류기 실행해보기
+
+# 검증용 인기글에 분류기 실행해보기
 ```
   poptest.docs<-dir(poptest.path)
   poptest.poptest<-sapply(poptest.docs, function(p) classify.email(paste(poptest.path, p, sep="/"),training.df=pop.df))
@@ -139,12 +141,12 @@ classify.email<-function(path, training.df, prior=0.5, c=1e-6){
   pop.res<-ifelse(poptest.poptest > poptest.notpoptest,TRUE,FALSE)
   summary(pop.res)
 ```
-## 한 글자를 제외한 경우
+## 두 글자 이상
 ![result1](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/result1.png?raw=true)
-## 두 글자까지 제외한 경우
+## 세글자 이상
 ![pop.resword3](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/popresword3.png?raw=true)
 
-# 학습하지 않은 인기 없는글에 분류기 실행해보기
+# 검증용 인기 없는글에 분류기 실행해보기
 ```
 notpoptest.docs<-dir(notpoptest.path)
 notpoptest.poptest<-sapply(notpoptest.docs, function(p) classify.email(paste(notpoptest.path, p, sep="/"),training.df=pop.df))
@@ -152,13 +154,14 @@ notpoptest.notpoptest<-sapply(notpoptest.docs, function(p) classify.email(paste(
 notpop.res<-ifelse(notpoptest.poptest > notpoptest.notpoptest,TRUE,FALSE)
 summary(notpop.res)
 ```
-## 한 글자를 제외한 경우
+## 두 글자 이상
 
 ![notpopres](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/notpopres.png?raw=true)
-## 두 글자까지 제외한 경우
+## 세 글자 이상
 
 ![notpopresword3](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/notpopresword3.png?raw=true)
-# 학습하지 않은 인기글, 인기없는글에 분류기 검증
+
+# 검증용 인기글, 인기없는글에 분류기 검증
 
 ```
 pop.classifier <-function(path){

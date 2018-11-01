@@ -44,4 +44,16 @@ test.tdm<-get.tdm(all.test)
 test.matrix <- as.matrix(test.tdm)
 print(test.matrix)
 ```
+
+pop.docs<-dir(pop.path)
+pop.poptest<-sapply(pop.docs, function(p) classify.email(paste(pop.path, p, sep="/"),training.df=pop.df))
+pop.notpoptest<-sapply(pop.docs, function(p) classify.email(paste(pop.path,p,sep="/"),training.df=notpop.df))
+pop.res<-ifelse(pop.poptest > pop.notpoptest,TRUE,FALSE)
+summary(pop.res)
+
+notpop.docs<-dir(notpop.path)
+notpop.poptest<-sapply(notpop.docs, function(p) classify.email(paste(notpop.path, p, sep="/"),training.df=pop.df))
+notpop.notpoptest<-sapply(notpop.docs, function(p) classify.email(paste(notpop.path,p,sep="/"),training.df=notpop.df))
+notpop.res<-ifelse(notpop.poptest > notpop.notpoptest,TRUE,FALSE)
+summary(notpop.res)
 ![testResult](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/testPop.png?raw=true)

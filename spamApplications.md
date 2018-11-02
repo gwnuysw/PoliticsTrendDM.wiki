@@ -357,6 +357,11 @@ colnames(allarticle) = c("False", "True")
 
 ![allArticlefalsetrue](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/allArticle.png?raw=true)
 
+|뉴스종류|False|True|
+|---|---|---|
+|인기없는 뉴스|0.696|0.303|
+|인기있는 뉴스|0.301|0.698|
+
 # 그래프
 
 ```

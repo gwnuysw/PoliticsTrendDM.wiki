@@ -2,19 +2,17 @@
 # 목차
 
 - [파일 경로 설정 라이브러리 설정](#파일-경로-설정-라이브러리-설정)
-- [get.msg, get.tdm 함수](#getmsg-gettdm-함수)
-- [인기있는 뉴스 베이즈 분류 학습시키기](#인기있는-뉴스-베이즈-분류-학습시키기)
-- [인기없는 뉴스 베이즈 분류 학습시키기](#인기없는-뉴스-베이즈-분류-학습시키기)
+- [데이터 학습시키기](#데이터-학습시키기)
 - [검증하기](#검증하기)
-- [검증용 인기글에 분류기 실행해보기](#검증용-인기글에-분류기-실행해보기)
 - [수식의 오류](#수식의-오류)
 - [학습한 데이터로 분류기 실행](#학습한-데이터로-분류기-실행)
+- [다시 검증하기](#다시-검증하])
 - [데이터 다시 수집](#데이터-다시-수집)
 - [검증용 인기글, 인기없는글에 분류기 검증](#검증용-인기글-인기없는글에-분류기-검증)
 - [뉴스 종류별 긍정오류, 부정오류 계산하기](#뉴스-종류별-긍정오류-부정오류-계산하기)
 
 
-## 파일 경로 설정 라이브러리 설정
+# 파일 경로 설정 라이브러리 설정
 
 ```
 pop.path<-"../colectedData/pop"
@@ -31,7 +29,7 @@ library(KoNLP)
 ```
 _특히 KoNLP설치하는데 문제가 있다면 R을 관리자 권한(sudo)로 실행해서 설치해볼것!!_
 
-## get.msg, get.tdm 함수
+# 데이터 학습시키기
 
 ```
 get.msg<-function(path){
@@ -66,7 +64,7 @@ get.tdm<-function(doc.vec){
 `get.msg`함수는 문서를 열어서 조사와 따옴표 쉽표 따위를 모두 제거해주는 함수 입니다.
 `get.tdm`함수는 `get.msg`함수가 뽑아온 단어들을 가지고 새로운 테이블을 만듭니다.
 
-## 인기있는 뉴스 베이즈 분류 학습시키기
+**인기있는 뉴스 베이즈 분류 학습시키기**
 ```
 pop.docs<-dir(pop.path)
 all.pop<-sapply(pop.docs, function(p) get.msg(paste(pop.path,p,sep="/")))
@@ -81,13 +79,15 @@ pop.occurrence<-sapply(1:nrow(pop.matrix), function(i){
 pop.density<-pop.df$frequency/sum(pop.df$frequency)
 pop.df<-transform(pop.df, density=pop.density,occurrence=pop.occurrence)
 pop.df <- subset(pop.df, nchar(term) >= 3)
+pop.df<-tail(pop.df, n = nrow(pop.df) - 50)
+pop.df<-subset(pop.df, pop.df$occurrence<0.05)
 head(pop.df[with(pop.df, order(-occurrence)),], n = 50)
 ```
 **세 글자 이상 추출**
 
-![poporderoccurrence, word>=3](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/poporderoccurword3.png?raw=true)
+![cutpopoccurrence, word>=3](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/cutoccurencepop.png?raw=true)
 
-## 인기 없는 뉴스 베이즈 분류 학습시키기
+**인기 없는 뉴스 베이즈 분류 학습시키기**
 ```
 notpop.docs<-dir(notpop.path)
 all.notpop<-sapply(notpop.docs, function(p) get.msg(paste(notpop.path,p,sep="/")))
@@ -103,14 +103,15 @@ notpop.occurrence<-sapply(1:nrow(notpop.matrix), function(i){
 notpop.density<-notpop.df$frequency/sum(notpop.df$frequency)
 notpop.df<-transform(notpop.df, density=notpop.density,occurrence=notpop.occurrence)
 notpop.df <- subset(notpop.df, nchar(term) >= 3)
+notpop.df<-subset(notpop.df, notpop.df$occurrence<0.05)
 head(notpop.df[with(notpop.df, order(-occurrence)),], n = 50)
 ```
 
 **세 글자 이상 추출**
 
-![notpopoccurenceword3](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/notpoporderoccurword3.png?raw=true)
+![cutnotpopoccurence](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/cutoccurencenotpop.png?raw=true)
 
-## 검증하기
+# 검증하기
 ```
 classify.email<-function(path, training.df, prior=0.5, c=1e-6){
    msg<-get.msg(path)
@@ -127,7 +128,7 @@ classify.email<-function(path, training.df, prior=0.5, c=1e-6){
    }
 }
 ```
-## 검증용 인기글에 분류기 실행해보기
+**검증용 인기글에 분류기 실행해보기**
 ```
 poptest.docs<-dir(poptest.path)
 poptest.poptest<-sapply(poptest.docs, function(p) classify.email(paste(poptest.path, p, sep="/"),training.df=pop.df))
@@ -136,11 +137,9 @@ pop.res<-ifelse(poptest.poptest > poptest.notpoptest,TRUE,FALSE)
 summary(pop.res)
 ```
 
-**세글자 이상**
-
 ![pop.resword3](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/popresword3.png?raw=true)
 
-## 검증용 인기 없는글에 분류기 실행해보기
+**검증용 인기 없는글에 분류기 실행해보기**
 ```
 notpoptest.docs<-dir(notpoptest.path)
 notpoptest.poptest<-sapply(notpoptest.docs, function(p) classify.email(paste(notpoptest.path, p, sep="/"),training.df=pop.df))
@@ -148,8 +147,6 @@ notpoptest.notpoptest<-sapply(notpoptest.docs, function(p) classify.email(paste(
 notpop.res<-ifelse(notpoptest.poptest > notpoptest.notpoptest,TRUE,FALSE)
 summary(notpop.res)
 ```
-
-**세 글자 이상**
 
 ![notpopresword3](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/notpopresword3.png?raw=true)
 
@@ -160,7 +157,7 @@ summary(notpop.res)
 2. 실제 인기있는 뉴스와 인기 없는 뉴스에서 단어의 차이는 없다.
 3. 데이터를 모두 인기 있는 뉴스만 모았거나 모두 인기 없는 뉴스만 모았다. (데이터를 잘 못 수집했다.)
 
-###  수식의 오류
+# 수식의 오류
 
 **상수 c의 문제**
 
@@ -193,7 +190,7 @@ classify.email<-function(path, training.df, prior=0.5, c=1e-1){
 
 이와 같이 상수 `c = 1e-1`로 변경하고 `prod(match.probs)`는 `sum(match.probs)`로 변경합니다.
 
-## 학습한 데이터로 분류기 실행
+# 학습한 데이터로 분류기 실행
 
 **학습한 인기 있는글**
 
@@ -217,6 +214,8 @@ summary(notpop.res)
 ![selfnotPop](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/selfNotpop.png?raw=true)
 
 자기가 학습한 데이터는 제대로 분류를 해줍니다.
+
+# 다시 검증하기
 
 **다시 검증용 인기글에 분류기 실행해 보기**
 ```
@@ -242,7 +241,7 @@ summary(notpop.res)
 
 검증용 인기 없는 뉴스는 분류가 제대로 되지 않았습니다.
 
-## 데이터 다시 수집
+# 데이터 다시 수집
 
 이전에 모았던 인기없는 뉴스보다 더 인기가 없는 뉴스를 수집하여 분류기를 학습시킵니다.
 
@@ -263,8 +262,31 @@ notpop.df<-transform(notpop.df, density=notpop.density,occurrence=notpop.occurre
 notpop.df <- subset(notpop.df, nchar(term) >= 3)
 head(notpop.df[with(notpop.df, order(-occurrence)),], n = 50)
 ```
+**새 데이터로 인기 뉴스 다시 검증**
+```
+poptest.docs<-dir(poptest.path)
+poptest.poptest<-sapply(poptest.docs, function(p) classify.email(paste(poptest.path, p, sep="/"),training.df=pop.df))
+poptest.notpoptest<-sapply(poptest.docs, function(p) classify.email(paste(poptest.path,p,sep="/"),training.df=notpop.df))
+pop.res<-ifelse(poptest.poptest > poptest.notpoptest,TRUE,FALSE)
+summary(pop.res)
+```
 
-## 검증용 인기 뉴스, 인기 없는 뉴스에 분류기 검증
+![newDataTestpop](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/newDataPoptest.png?raw=true)
+
+**새 데이터로 인기 없는 뉴스 다시 검증**
+
+```
+notpoptest.docs<-dir(notpoptest.path)
+notpoptest.poptest<-sapply(notpoptest.docs, function(p) classify.email(paste(notpoptest.path, p, sep="/"),training.df=pop.df))
+notpoptest.notpoptest<-sapply(notpoptest.docs, function(p) classify.email(paste(notpoptest.path,p,sep="/"),training.df=notpop.df))
+notpop.res<-ifelse(notpoptest.poptest > notpoptest.notpoptest,TRUE,FALSE)
+summary(notpop.res)
+```
+
+![newDataTestnotpop](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/newDataNotpoptest.png?raw=true)
+
+
+# 검증용 인기 뉴스, 인기 없는 뉴스에 분류기 검증
 
 ```
 pop.classifier <-function(path){
@@ -306,7 +328,7 @@ class.df$Class <- as.logical(as.numeric(class.df$Class))
 class.df$Type <- as.factor(class.df$Type)
 ```
 
-## 뉴스 종류별 긍정오류, 부정오류 계산하기
+# 뉴스 종류별 긍정오류, 부정오류 계산하기
 
 ```
 notpop.False<-subset(class.df, Type=="notpop" & Class=="FALSE")
@@ -333,4 +355,30 @@ allarticle<-rbind(notpop.row, pop.row)
 colnames(allarticle) = c("False", "True")
 ```
 
-![allArticlefalsetrue](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/allArticlefalsetrue.png?raw=true)
+![allArticlefalsetrue](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/allArticle.png?raw=true)
+
+# 그래프
+
+```
+class.plot <- ggplot(class.df, aes(x = log(Pr.pop), log(Pr.notpop))) +
+    geom_point(aes(shape = Type, alpha = 0.5)) +
+    geom_abline(intercept = 0, slope = 1) +
+    scale_shape_manual(values = c("pop" = 2,
+                                  "notpop" = 3),
+                       name = "news Type") +
+    scale_alpha(guide = "none") +
+    xlab("log[Pr(pop)]") +
+    ylab("log[Pr(notpop)]") +
+    theme_bw() +
+    theme(axis.text.x = element_blank(), axis.text.y = element_blank())
+ggsave(plot = class.plot,
+       filename = file.path("./", "newPopGraph.pdf"),
+       height = 10,
+       width = 10)
+get.results <- function(bool.vector)
+{
+         results <- c(length(bool.vector[which(bool.vector == FALSE)]) / length(bool.vector),
+              length(bool.vector[which(bool.vector == TRUE)]) / length(bool.vector))
+ return(results)
+}
+```

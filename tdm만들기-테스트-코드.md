@@ -150,3 +150,8 @@ spam.spamtest<-sapply(spam.docs, function(p) classify.email(paste(spam2.path,p,s
 
 
 spam.path<-"../first/ML_for_Hackers-master/03-Classification/data/spam/"
+
+
+
+pop.df<-subset(pop.df, pop.df$occurrence<0.05)
+head(a[with(a, order(-occurrence)),], n =50)

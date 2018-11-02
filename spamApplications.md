@@ -387,3 +387,5 @@ get.results <- function(bool.vector)
  return(results)
 }
 ```
+
+![graph](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/finalResult.png?raw=true)

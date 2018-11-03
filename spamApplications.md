@@ -292,7 +292,7 @@ summary(notpop.res)
 pop.classifier <-function(path){
   pr.pop<-classify.email(path,pop.df)
   pr.notpop<-classify.email(path, notpop.df)
-  return(c(pr.pop, pr.notpop, ifelse(pr.pop > pr.notpop, 1, 0)))
+  return(c(pr.notpop, pr.pop, ifelse(pr.pop > pr.notpop, 1, 0)))
 }
 
 notpoptest.docs <- dir(notpoptest.path)

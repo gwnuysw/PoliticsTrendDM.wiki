@@ -58,100 +58,65 @@ notpop.res<-ifelse(notpop.poptest > notpop.notpoptest,TRUE,FALSE)
 summary(notpop.res)
 
  print(head(names(msg.freq)))
-classify.email<-function(path, training.df, prior=0.5, c=1e-1){
+classifypop.email<-function(path, trpop.df, trnotpop.df, priorpop=0.5,priornotpop=0.5, c=1e-2){
    msg<-get.msg(path)
    msg.tdm<-get.tdm(msg)
    msg.freq<-rowSums(as.matrix(msg.tdm))
-   msg.match<-intersect(names(msg.freq),training.df$term)
 
-   if(length(msg.match)<1){
-     print("this is match less than 1")
-      print(prior*c^(length(msg.freq)))
-      return (prior*c^(length(msg.freq)))
+   msg.popmatch<-intersect(names(msg.freq),trpop.df$term)
+   msg.notpopmatch<-intersect(names(msg.freq),trnotpop.df$term)
+   print(length(msg.freq))
+   if(length(msg.popmatch)<1 | (length(msg.notpopmatch)<1)){
+     print(msg.freq)
+     return (priorpop*c^(length(msg.freq)))
    }
    else{
-      match.probs<-training.df$occurrence[match(msg.match, training.df$term)]
-      return (prior*sum(match.probs)*c^(length(msg.freq)-length(msg.match)))
+      match.popprobs<-trpop.df$occurrence[match(msg.popmatch, trpop.df$term)]
+      match.notpopprobs<-trnotpop.df$occurrence[match(msg.notpopmatch, trnotpop.df$term)]
+      molecule<-priorpop*prod(match.popprobs)
+      denominator<-priorpop*prod(match.popprobs)+priornotpop*prod(match.notpopprobs)
+      print("pop prior")
+      print(molecule/denominator)
+      return (molecule/denominator)
+   }
+}
+classifynotpop.email<-function(path, trpop.df, trnotpop.df, priorpop=0.5,priornotpop=0.5, c=1e-2){
+   msg<-get.msg(path)
+   msg.tdm<-get.tdm(msg)
+   msg.freq<-rowSums(as.matrix(msg.tdm))
+
+   msg.popmatch<-intersect(names(msg.freq),trpop.df$term)
+   msg.notpopmatch<-intersect(names(msg.freq),trnotpop.df$term)
+   print(length(msg.freq))
+   if(length(msg.popmatch)<1 | (length(msg.notpopmatch)<1)){
+     print(msg.freq)
+     return (priornotpop*c^(length(msg.freq)))
+   }
+   else{
+     match.popprobs<-trpop.df$occurrence[match(msg.popmatch, trpop.df$term)]
+     match.notpopprobs<-trnotpop.df$occurrence[match(msg.notpopmatch, trnotpop.df$term)]
+     molecule<-priornotpop*prod(match.notpopprobs)
+     denominator<-priorpop*prod(match.popprobs)+priornotpop*prod(match.notpopprobs)
+     print("notpop prior")
+     print(molecule/denominator)
+     return (molecule/denominator)
    }
 }
 
-print("prior")
-print(prior)
-print("sum")
-print(sum(match.probs))
-print("length freq")
-print(length(msg.freq))
-print("length match")
-print(length(msg.match))
-print("base")
+poptest.docs<-dir(poptest.path)
+poptest.poptest<-sapply(poptest.docs, function(p) classifypop.email(paste(poptest.path, p, sep="/"),trpop.df=pop.df,trnotpop.df=notpop.df))
+poptest.notpoptest<-sapply(poptest.docs, function(p) classifynotpop.email(paste(poptest.path,p,sep="/"),trpop.df=pop.df,trnotpop.df=notpop.df))
+pop.res<-ifelse(poptest.poptest > poptest.notpoptest,TRUE,FALSE)
+summary(pop.res)
 
+notpoptest.docs<-dir(notpoptest.path)
+notpoptest.poptest<-sapply(notpoptest.docs, function(p) classifypop.email(paste(notpoptest.path, p, sep="/"),trpop.df=pop.df,trnotpop.df=notpop.df))
+notpoptest.notpoptest<-sapply(notpoptest.docs, function(p) classifynotpop.email(paste(notpoptest.path,p,sep="/"),trpop.df=pop.df,trnotpop.df=notpop.df))
+notpop.res<-ifelse(notpoptest.poptest > notpoptest.notpoptest,TRUE,FALSE)
+summary(notpop.res)
 
-
-print("This is match more than 1")
-
-print("prod")
-print(prod(match.probs))
-
-
-
-
-print(head(msg.match))
-
-
-classify.email(paste(pop.path, pop.docs, sep="/"), training.df=pop.df)
-![testResult](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture/testPop.png?raw=true)
-
-spam.path<-"./data/spam/"
-spam2.path<-"./data/spam_2/"
-easyham.path<-"./data/easy_ham"
-easyham2.path<-"./data/easy_ham_2"
-hardham.path<-"./data/hard_ham"
-hardham2.path<-"./data/hard_ham_2/"
-
-easyham.docs<-dir(easyham.path)
-easyham.docs<-easyham.docs[which(easyham.docs!="cmds")]
-all.easyham<-sapply(easyhamocs, function(p) get.msg(paste(easyham.path,p,sep="/")))
-easyham.tdm<-get.tdm(all.easyham)
-easyham.matrix <- as.matrix(easyham.tdm)
-
-easyham.counts<-rowSums(easyham.matrix)
-easyham.df<-data.frame(cbind(names(easyham.counts),as.numeric(easyham.counts)),stringsAsFactors=FALSE)
-names(easyham.df)<-c("term", "frequency")
-easyham.df$frequency<-as.numeric(easyham.df$frequency)
-easyham.occurrence<-sapply(1:nrow(easyham.matrix), function(i){
-   length(which(spam.matrix[i,]>0))/ncol(spam.matrix)
-})
-easyham.density<-easyham.df$frequency/sum(easyham.df$frequency)
-easyham.df<-transform(easyham.df, density=easyham.density,occurrence=easyham.occurrence)
-
-
-
-get.msg<-function(path){
-    con<-file(path, open="rt", encoding="latin1")
-    text<-readLines(con)
-    msg<-text[seq(which(text=="")[1]+1,length(text),1)]
-    close(con)
-    return(paste(msg,collapse="\n"))
- }
-
- hardham.docs<-dir(hardham.path)
-hardham.docs<-hardham.docs[which(hardham.docs!="cmds")]
-hardham.spamtest<-sapply(hardham.docs, function(p) classify.email(paste(hardham.path,p,sep="/"),training.df=spam.df))
-hardham.hamtest<-sapply(hardham.docs, function(p) classify.email(paste(hardham.path,p,sep="/"),training.df=easyham.df))
-hardham.res<-ifelse(harham.spamtest > hardham.hamtest,TRUE,FALSE)
-summary(hardham.res)
-
-
-spam2.path<-"./data/spam_2/"
-
-spam.docs<-dir(spam2.path)
-spam.docs<-spam.docs[which(spam.docs!="cmds")]
-spam.spamtest<-sapply(spam.docs, function(p) classify.email(paste(spam2.path,p,sep="/"),training.df=spam.df))
-
-
-spam.path<-"../first/ML_for_Hackers-master/03-Classification/data/spam/"
-
-
-
-pop.df<-subset(pop.df, pop.df$occurrence<0.05)
-head(a[with(a, order(-occurrence)),], n =50)
+pop.classifier <-function(path){
+  pr.pop<-classifypop.email(path,pop.df,notpop.df, priorpop=0.5, priornotpop=0.5)
+  pr.notpop<-classifynotpop.email(path, pop.df, notpop.df, priorpop=0.5, priornotpop=0.5)
+  return(c(pr.pop, pr.notpop, ifelse(pr.pop > pr.notpop, 1, 0)))
+}

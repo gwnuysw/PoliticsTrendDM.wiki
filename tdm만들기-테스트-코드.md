@@ -120,3 +120,35 @@ pop.classifier <-function(path){
   pr.notpop<-classifynotpop.email(path, pop.df, notpop.df, priorpop=0.5, priornotpop=0.5)
   return(c(pr.pop, pr.notpop, ifelse(pr.pop > pr.notpop, 1, 0)))
 }
+
+notpoptest.docs <- dir(notpoptest.path)
+
+poptest.docs <- dir(poptest.path)
+
+notpoptest.class <- suppressWarnings(lapply(notpoptest.docs,
+  function(p)
+  {
+   pop.classifier(file.path(notpoptest.path, p))
+  }))
+
+
+poptest.class <- suppressWarnings(lapply(poptest.docs,
+  function(p)
+  {
+    pop.classifier(file.path(poptest.path, p))
+  }))
+
+notpoptest.matrix <- do.call(rbind, notpoptest.class)
+notpoptest.final <- cbind(notpoptest.matrix, "notpop")
+
+
+poptest.matrix <- do.call(rbind, poptest.class)
+poptest.final <- cbind(poptest.matrix, "pop")
+
+class.matrix <- rbind(notpoptest.final, poptest.final)
+class.df <- data.frame(class.matrix, stringsAsFactors = FALSE)
+names(class.df) <- c("Pr.notpop" ,"Pr.pop", "Class", "Type")
+class.df$Pr.pop <- as.numeric(class.df$Pr.pop)
+class.df$Pr.notpop <- as.numeric(class.df$Pr.notpop)
+class.df$Class <- as.logical(as.numeric(class.df$Class))
+class.df$Type <- as.factor(class.df$Type)

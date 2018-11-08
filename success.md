@@ -79,7 +79,6 @@ pop.occurrence<-sapply(1:nrow(pop.matrix), function(i){
 pop.density<-pop.df$frequency/sum(pop.df$frequency)
 pop.df<-transform(pop.df, density=pop.density,occurrence=pop.occurrence)
 pop.df<-tail(pop.df, n = nrow(pop.df) - 50)
-pop.df <- subset(pop.df, nchar(term) >= 2)
 head(pop.df[with(pop.df, order(-occurrence)),], n = 50)
 
 #비인기 뉴스 학습
@@ -97,7 +96,6 @@ notpop.occurrence<-sapply(1:nrow(notpop.matrix), function(i){
 })
 notpop.density<-notpop.df$frequency/sum(notpop.df$frequency)
 notpop.df<-transform(notpop.df, density=notpop.density,occurrence=notpop.occurrence)
-notpop.df <- subset(notpop.df, nchar(term) >= 2)
 head(notpop.df[with(notpop.df, order(-occurrence)),], n = 50)
 
 #검증 데이터로 분류기 검증

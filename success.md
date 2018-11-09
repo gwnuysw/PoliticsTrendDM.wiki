@@ -1,68 +1,8 @@
-# 전체 R 코드
+# 자기가 학습한 내용을 잘 분류하는 모델
+
+글자가 하나짜리인 불용어도 학습에 허용하고 상위 출현률도 제거하지 않은 경우다.
+
 ```
-
-#파일 경로
-
-pop.path<-"../colectedData/pop"
-notpop.path<-"../colectedData/notpop"
-poptest.path<-"../colectedData/poptest"
-notpoptest.path<-"../colectedData/notpoptest"
-
-#라이브러리 설정
-
-library(ggplot2)
-library(tm)
-library(KoNLP)
-
-#함수들
-
-get.msg<-function(path){
-   con<-file(path, open="rt", encoding="UTF-8")
-   text<-readLines(con)
-   text<-noquote(text)
-   text<-gsub(",","",text)
-   text<-gsub("“","",text)
-   text<-gsub("”","",text)
-   text<-gsub("‘","",text)
-   text<-gsub("’","",text)
-   text<-gsub("·","",text)
-   text<-gsub("ᄮix","",text)
-   text<-gsub("곸쑝濡","",text)
-   text<-gsub("있다”고","",text)
-   text<-gsub("湲곗옄","",text)
-   text<-gsub("寃껋쑝濡","",text)
-   text<-gsub("寃껋씠","",text)
-   Noun<-extractNoun(text)
-   text<-c(Noun)
-   close(con)
-   return(paste(text,collapse="\n"))
-}
-
-get.tdm<-function(doc.vec){
-   doc.corpus<-Corpus(VectorSource(doc.vec))
-   control<-list(removePunctuation=TRUE, removeNumbers=TRUE, minDocFreq=2)
-   doc.dtm<-TermDocumentMatrix(doc.corpus,control)
-   return(doc.dtm)
-}
-classify.email<-function(path, training.df, prior=0.5, c=1e-5){
-   msg<-get.msg(path)
-   msg.tdm<-get.tdm(msg)
-   msg.matrix<-as.matrix(msg.tdm)
-   msg.freq<-rowSums(as.matrix(msg.matrix))
-   msg.match<-intersect(names(msg.freq),training.df$term)
-   if(length(msg.match)<1){
-      return (prior*c^(length(msg.freq)))
-   }
-   else{
-      match.probs<-training.df$occurrence[match(msg.match, training.df$term)]
-      return (prior*prod(match.probs)*c^(length(msg.freq)-length(msg.match)))
-   }
-}
-pop.classifier <-function(path){
-  pr.pop<-classify.email(path,pop.df)
-  pr.notpop<-classify.email(path, notpop.df)
-  return(c(pr.notpop, pr.pop, ifelse(pr.pop > pr.notpop, 1, 0)))
-}
 #인기 뉴스 학습
 
 pop.docs<-dir(pop.path)
@@ -78,7 +18,6 @@ pop.occurrence<-sapply(1:nrow(pop.matrix), function(i){
 })
 pop.density<-pop.df$frequency/sum(pop.df$frequency)
 pop.df<-transform(pop.df, density=pop.density,occurrence=pop.occurrence)
-pop.df<-tail(pop.df, n = nrow(pop.df) - 50)
 head(pop.df[with(pop.df, order(-occurrence)),], n = 50)
 
 #비인기 뉴스 학습
@@ -98,8 +37,33 @@ notpop.density<-notpop.df$frequency/sum(notpop.df$frequency)
 notpop.df<-transform(notpop.df, density=notpop.density,occurrence=notpop.occurrence)
 head(notpop.df[with(notpop.df, order(-occurrence)),], n = 50)
 
-#검증 데이터로 분류기 검증
+#학습 데이터로 분류기 검증
 
+notpoptest.docs <- dir(notpop.path)
+
+poptest.docs <- dir(pop.path)
+
+notpoptest.class <- suppressWarnings(lapply(notpoptest.docs,
+  function(p)
+  {
+   pop.classifier(file.path(notpop.path, p))
+  }))
+
+
+poptest.class <- suppressWarnings(lapply(poptest.docs,
+  function(p)
+  {
+    pop.classifier(file.path(pop.path, p))
+  }))
+
+```
+![goodselfexcute](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture2/goodselfexecute.png?raw=true)
+
+이번엔 자기가 학습한데이터는 제대로 분류한다.
+
+# 검증 데이터 적용
+
+```
 notpoptest.docs <- dir(notpoptest.path)
 
 poptest.docs <- dir(poptest.path)
@@ -131,28 +95,85 @@ class.df$Pr.pop <- as.numeric(class.df$Pr.pop)
 class.df$Pr.notpop <- as.numeric(class.df$Pr.notpop)
 class.df$Class <- as.logical(as.numeric(class.df$Class))
 class.df$Type <- as.factor(class.df$Type)
+```
+![goodselfexcuteNotfit](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture2/goodselfexecuteNotfit.png?raw=true)
 
-# 오류 들여다 보기
+이번엔 검증용데이터를 적용해봤다. 자기 데이터는 잘 분류하면서 검증데이터는 분류하지 못했는데 그 이유는 불용어를 제거하지 않고 상위 출현율도 자르지 않아서 과대적합이 발생한것으로 판단된다.
 
-notpop.False<-subset(class.df, Type=="notpop" & Class=="FALSE")
-notpop.FalseCount<-nrow(notpop.False)
+# 상위 출현율 제거
+```
+#인기 뉴스 학습
 
-notpop.True<-subset(class.df, Type=="notpop" & Class=="TRUE")
-notpop.TrueCount<-nrow(notpop.True)
 
-pop.False<-subset(class.df, Type=="pop" & Class=="FALSE")
-pop.FalseCount<-nrow(pop.False)
+pop.df<-subset(pop.df, pop.df$occurrence<0.5)
+head(pop.df[with(pop.df, order(-occurrence)),], n = 50)
 
-pop.True<-subset(class.df, Type=="pop" & Class=="TRUE")
-pop.TrueCount<-nrow(pop.True)
-notpop.row <- c(notpop.FalseCount, notpop.TrueCount)
+#비인기 뉴스 학습
 
-pop.row<-c(pop.FalseCount, pop.TrueCount)
 
-allarticle<-rbind(notpop.row, pop.row)
+notpop.df<-subset(notpop.df, notpop.df$occurrence<0.5)
+head(notpop.df[with(notpop.df, order(-occurrence)),], n = 50)
 
-colnames(allarticle) = c("False", "True")
+```
 
+![cuthighoccur](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture2/cuthightoccur.png?raw=true)
+
+그래서 이번에 상위 출현율을 제거해 봤다. 결과가 아주 조금 나아 지긴 했지만 의미있는 변화는 아닌것 같다. 여기서 다시 불용어까지 제거하면 [전에 했던거](https://github.com/gwnuysw/PoliticsTrendDM/wiki/%EB%8B%A4%EC%8B%9C%EA%B5%90%EC%9E%AC%EB%A1%9C)랑 똑같아 진다.
+
+# prior변화
+```
+pop.classifier <-function(path){
+  pr.pop<-classify.email(path,pop.df, prior=0.2)
+  pr.notpop<-classify.email(path, notpop.df, prior=0.8)
+  return(c(pr.notpop, pr.pop, ifelse(pr.pop > pr.notpop, 1, 0)))
+}
+```
+**상위출현율을 자른후 프라이어 2대8적용**
+
+![prior0208](https://github.com/gwnuysw/PoliticsTrendDM/blob/master/capture2/prior0208.png?raw=true)
+
+**상위 출현율 자르지 않고 프라이어 2대 8**
+
+![notcutprior0208]()
+
+```
+#인기 뉴스 학습
+
+pop.docs<-dir(pop.path)
+all.pop<-sapply(pop.docs, function(p) get.msg(paste(pop.path,p,sep="/")))
+pop.tdm<-get.tdm(all.pop)
+pop.matrix<-as.matrix(pop.tdm)
+pop.counts<-rowSums(pop.matrix)
+pop.df<-data.frame(cbind(names(pop.counts),as.numeric(pop.counts)),stringsAsFactors=FALSE)
+names(pop.df)<-c("term", "frequency")
+pop.df$frequency<-as.numeric(pop.df$frequency)
+pop.occurrence<-sapply(1:nrow(pop.matrix), function(i){
+     length(which(pop.matrix[i,]>0))/ncol(pop.matrix)
+})
+pop.density<-pop.df$frequency/sum(pop.df$frequency)
+pop.df<-transform(pop.df, density=pop.density,occurrence=pop.occurrence)
+pop.df<-subset(pop.df, pop.df$occurrence<0.5)
+head(pop.df[with(pop.df, order(-occurrence)),], n = 50)
+
+#비인기 뉴스 학습
+
+notpop.docs<-dir(notpop.path)
+all.notpop<-sapply(notpop.docs, function(p) get.msg(paste(notpop.path,p,sep="/")))
+notpop.tdm<-get.tdm(all.notpop)
+notpop.matrix <- as.matrix(notpop.tdm)
+notpop.counts<-rowSums(notpop.matrix)
+notpop.df<-data.frame(cbind(names(notpop.counts),as.numeric(notpop.counts)),stringsAsFactors=FALSE)
+names(notpop.df)<-c("term", "frequency")
+notpop.df$frequency<-as.numeric(notpop.df$frequency)
+notpop.occurrence<-sapply(1:nrow(notpop.matrix), function(i){
+   length(which(notpop.matrix[i,]>0))/ncol(notpop.matrix)
+})
+notpop.density<-notpop.df$frequency/sum(notpop.df$frequency)
+notpop.df<-transform(notpop.df, density=notpop.density,occurrence=notpop.occurrence)
+notpop.df<-subset(notpop.df, notpop.df$occurrence<0.5)
+head(notpop.df[with(notpop.df, order(-occurrence)),], n = 50)
+```
+```
 # 그래프 그리기
 
 class.plot <- ggplot(class.df, aes(x = log(Pr.pop), log(Pr.notpop))) +

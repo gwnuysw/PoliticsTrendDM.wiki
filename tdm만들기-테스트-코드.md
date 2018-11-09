@@ -267,3 +267,19 @@ pop.row<-c(pop.FalseCount, pop.TrueCount)
 allarticle<-rbind(notpop.row, pop.row)
 
 colnames(allarticle) = c("False", "True")
+
+
+pop.docs<-dir(pop.path)
+all.pop<-sapply(pop.docs, function(p) get.msg(paste(pop.path,p,sep="/")))
+pop.tdm<-get.tdm(all.pop)
+pop.matrix<-as.matrix(pop.tdm)
+pop.counts<-rowSums(pop.matrix)
+pop.df<-data.frame(cbind(names(pop.counts),as.numeric(pop.counts)),stringsAsFactors=FALSE)
+names(pop.df)<-c("term", "frequency")
+pop.df$frequency<-as.numeric(pop.df$frequency)
+pop.occurrence<-sapply(1:nrow(pop.matrix), function(i){
+     length(which(pop.matrix[i,]>0))/ncol(pop.matrix)
+})
+pop.density<-pop.df$frequency/sum(pop.df$frequency)
+pop.df<-transform(pop.df, density=pop.density,occurrence=pop.occurrence)
+head(pop.df[with(pop.df, order(-occurrence)),], n = 50)
